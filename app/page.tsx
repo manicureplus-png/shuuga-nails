@@ -37,9 +37,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
     <main>
       <section className="hero shell" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <p className="eyebrow"><span /> Неил-студия в Путилково</p>
-          <h1 id="hero-title">Красота<br /> <em>в деталях</em></h1>
-          <p className="hero-intro">Маникюр, педикюр и дизайн ногтей. От нежного нюда до смелых идей, которые хочется воплотить.</p>
+          <p className="eyebrow"><span /> Студия маникюра в Путилково</p>
+          <h1 id="hero-title">Маникюр<br /> <em>с характером</em></h1>
+          <p className="hero-intro">Молочные оттенки, выразительный френч и дизайн по вашей идее. Делаем маникюр и педикюр в SHUUGA NAILS.</p>
           <div className="hero-actions">
             <a href={bookingUrl} className="button button-primary"><CalendarDays size={18} strokeWidth={1.7} /> Записаться онлайн</a>
             <a href="#gallery" className="button button-outline">Смотреть работы</a>
@@ -55,7 +55,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <div className="shell">
           <div className="section-heading centered">
             <p className="eyebrow">Услуги студии</p>
-            <h2 id="services-title">Уход, который <em>вам идёт</em></h2>
+            <h2 id="services-title">От маникюра <em>до педикюра</em></h2>
             <p>Выберите процедуру и мастера. Стоимость и свободные часы есть в DIKIDI.</p>
           </div>
           <div className="service-grid">
@@ -76,7 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ s
         <div className="section-heading">
           <p className="eyebrow">Галерея</p>
           <h2 id="gallery-title">Работы <em>студии</em></h2>
-          <p>Сохраните идею для следующего визита или покажите мастеру свой референс.</p>
+          <p>Посмотрите работы Веры и выберите идею для следующего визита.</p>
         </div>
         <GalleryView works={works} film={film} />
       </section>
