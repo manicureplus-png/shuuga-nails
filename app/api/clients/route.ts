@@ -1,11 +1,11 @@
 import { z } from "zod";
 import { getDb } from "@/db";
 import { inquiries, reviews } from "@/db/schema";
-import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { getStudioClient } from "@/app/client-auth";
 import { moscowToday, notifyStudio, validSameOrigin } from "@/app/server-studio";
 import { services } from "@/app/studio";
 
-const common = { id: z.string().uuid(), name: z.string().trim().min(2).max(60) };
+const common = { id: z.string().uuid(), name: z.string().trim().min(2).max(60), website: z.literal("").optional() };
 const contact = z.string().trim().min(5).max(100);
 const submissions = z.discriminatedUnion("kind", [
   z.object({ ...common, kind: z.literal("booking"), contact, service: z.string(), preferredDate: z.string().date().or(z.literal("")), message: z.string().trim().max(1000) }),
@@ -15,8 +15,7 @@ const submissions = z.discriminatedUnion("kind", [
 
 export async function POST(request: Request) {
   if (!validSameOrigin(request)) return Response.json({ error: "Недопустимый запрос." }, { status: 403 });
-  const user = await getChatGPTUser();
-  if (!user) return Response.json({ error: "Войдите в личный кабинет." }, { status: 401 });
+  const user = await getStudioClient();
   const payload = await request.text();
   if (payload.length > 7000) return Response.json({ error: "Слишком длинное сообщение." }, { status: 413 });
   let raw: unknown;
@@ -25,9 +24,10 @@ export async function POST(request: Request) {
   if (!parsed.success) return Response.json({ error: "Проверьте поля формы." }, { status: 400 });
   const data = parsed.data;
   const db = getDb();
-  const base = { id: data.id, userId: user.userId, name: data.name, message: data.message, createdAt: new Date().toISOString() };
+  const base = { id: data.id, name: data.name, message: data.message, createdAt: new Date().toISOString() };
   if (data.kind === "review") {
-    const result = await db.insert(reviews).values({ ...base, rating: data.rating }).onConflictDoNothing().returning({ id: reviews.id });
+    if (!user) return Response.json({ error: "Войдите в личный кабинет, чтобы оставить отзыв." }, { status: 401 });
+    const result = await db.insert(reviews).values({ ...base, userId: user.userId, rating: data.rating }).onConflictDoNothing().returning({ id: reviews.id });
     if (result.length) await notifyStudio(data.kind);
     return Response.json({ ok: true });
   }
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Выберите услугу и актуальную дату." }, { status: 400 });
   }
   const result = await db.insert(inquiries).values({
-    ...base, kind: data.kind, contact: data.contact, service: service?.name,
+    ...base, userId: user?.userId, kind: data.kind, contact: data.contact, service: service?.name,
     preferredDate: data.kind === "booking" ? data.preferredDate || null : null,
   }).onConflictDoNothing().returning({ id: inquiries.id });
   if (result.length) await notifyStudio(data.kind);

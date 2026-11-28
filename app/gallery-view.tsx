@@ -23,7 +23,7 @@ export function GalleryView({ works, film }: { works: MediaCard[]; film: MediaCa
     <div className="gallery-filters" role="group" aria-label="Фильтр работ">
       {filters.map((name) => <button key={name} type="button" aria-pressed={filter === name} onClick={() => { setFilter(name); setExpanded(false); }}>{name}</button>)}
     </div>
-    <div className="gallery-grid">
+    <div className={filter === "Все работы" && !expanded ? "gallery-grid gallery-featured" : "gallery-grid"}>
       {shown.map((work) => <button className="work-card" type="button" key={work.id} onClick={() => view(work)}>
         <span className="work-image">
           {work.video ? work.poster ? <img src={work.poster} alt="" loading="lazy" /> : <video src={work.src} muted playsInline preload="metadata" aria-hidden="true" /> : <img src={work.src} alt="" loading="lazy" />}

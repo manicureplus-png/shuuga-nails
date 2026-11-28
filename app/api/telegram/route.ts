@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { sendTelegram } from "@/app/server-studio";
-import { bookingUrl, mapUrl } from "@/app/studio";
+import { bookingUrl, mapUrl, studioAddress } from "@/app/studio";
 
 export async function POST(request: Request) {
   const secret = env.TELEGRAM_WEBHOOK_SECRET;
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const id = message?.chat?.id;
   if (!id || message?.chat?.type !== "private" || typeof message.text !== "string") return Response.json({ ok: true });
   const origin = new URL(request.url).origin;
-  const sent = await sendTelegram(id, "Привет! Это SHUUGA NAILS 🤎\nВыберите удобное время для записи или напишите нам через сайт.\nПутилково, ул. Тамаровича, 1.", {
+  const sent = await sendTelegram(id, "Привет! Это SHUUGA NAILS 🤎\nВыберите удобное время для записи или напишите нам через сайт.\n" + studioAddress + ".", {
     inline_keyboard: [
       [{ text: "Записаться в DIKIDI", url: bookingUrl }],
       [{ text: "Написать студии", url: origin + "/#contact" }],

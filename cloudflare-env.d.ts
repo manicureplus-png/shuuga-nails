@@ -7,5 +7,7 @@ declare namespace Cloudflare {
     TELEGRAM_BOT_USERNAME?: string;
     TELEGRAM_ADMIN_CHAT_ID?: string;
     TELEGRAM_WEBHOOK_SECRET?: string;
+    TELEGRAM_LOGIN_CLIENT_ID?: string;
+    TELEGRAM_LOGIN_CLIENT_SECRET?: string;
   }
 }

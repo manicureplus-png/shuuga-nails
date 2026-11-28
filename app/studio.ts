@@ -1,5 +1,6 @@
 export const bookingUrl = "https://dikidi.net/1645695";
-export const mapUrl = "https://yandex.ru/maps/?text=Путилково%2C%20улица%20Тамаровича%2C%201";
+export const studioAddress = "Путилково, ул. Тамаровича, 1";
+export const mapUrl = "https://yandex.ru/maps/?text=" + encodeURIComponent(studioAddress);
 
 export const services = [
   { id: "manicure", name: "Маникюр", text: "Чистая форма, укрепление гелем и оттенок, который хочется носить каждый день.", detail: "Любовь и Вера" },
@@ -8,8 +9,8 @@ export const services = [
 ];
 
 export const galleryExamples = [
-  { id: "5827", title: "Жемчужное сияние", category: "Покрытие" },
   { id: "5824", title: "Вишнёвый глянец", category: "Длина" },
+  { id: "5827", title: "Жемчужное сияние", category: "Покрытие" },
   { id: "5833", title: "Графичный френч", category: "Дизайн" },
   { id: "5821", title: "Пастельные детали", category: "Дизайн" },
   { id: "5823", title: "Чёрный глянец", category: "Покрытие" },

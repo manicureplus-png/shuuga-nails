@@ -4,7 +4,8 @@ import { ImagePlus, MessageSquare, Star } from "lucide-react";
 import { getDb } from "@/db";
 import { gallery, inquiries, reviews } from "@/db/schema";
 import { SiteHeader } from "../site-header";
-import { getStudioAdmin } from "../server-studio";
+import { requireChatGPTUser } from "../chatgpt-auth";
+import { isStudioAdmin } from "../server-studio";
 import { requestStates, reviewStates } from "../studio";
 import { AdminForm } from "./admin-forms";
 
@@ -12,7 +13,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Панель студии — SHUUGA NAILS" };
 
 export default async function Studio() {
-  if (!await getStudioAdmin()) redirect("/account");
+  if (!isStudioAdmin(await requireChatGPTUser("/studio"))) redirect("/");
   const db = getDb();
   const [requests, allReviews, media] = await Promise.all([
     db.select().from(inquiries).orderBy(desc(inquiries.createdAt)).limit(100),
@@ -31,6 +32,7 @@ export default async function Studio() {
             <p><b>{item.name}</b> · {item.contact}</p>
             {item.preferredDate && <p>Желаемая дата {item.preferredDate.split("-").reverse().join(".")}</p>}
             {item.message && <p className="preserve-lines">{item.message}</p>}
+            {!item.userId && <p className="form-note">Ответьте гостю по указанному контакту.</p>}
             <AdminForm key={item.status + item.reply} mode="reply" id={item.id} status={item.status} reply={item.reply} />
           </article>) : <p className="empty-state">Обращений пока нет.</p>}
         </section>

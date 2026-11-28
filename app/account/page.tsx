@@ -1,31 +1,53 @@
-import { CalendarDays, MessageSquare, Star } from "lucide-react";
+import { CalendarDays, MessageSquare, Send, Star } from "lucide-react";
 import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { inquiries, reviews } from "@/db/schema";
-import { chatGPTSignOutPath, requireChatGPTUser } from "../chatgpt-auth";
+import { chatGPTSignOutPath } from "../chatgpt-auth";
+import { getStudioClient, safeAccountReturn, telegramLoginConfiguration, telegramSignInPath } from "../client-auth";
 import { SiteHeader } from "../site-header";
-import { isStudioAdmin } from "../server-studio";
+import { getStudioAdmin } from "../server-studio";
 import { bookingUrl, requestStates, reviewStates } from "../studio";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Личный кабинет — SHUUGA NAILS" };
 
-export default async function Account() {
-  const user = await requireChatGPTUser("/account");
+export default async function Account({ searchParams }: { searchParams: Promise<{ next?: string; login?: string }> }) {
+  const user = await getStudioClient();
+  if (!user) {
+    const query = await searchParams;
+    const returnTo = safeAccountReturn(query.next);
+    const ready = telegramLoginConfiguration();
+    return <>
+      <SiteHeader signedIn={false} />
+      <main className="shell login-page">
+        <section className="login-panel" aria-labelledby="login-title">
+          <p className="eyebrow">SHUUGA NAILS</p>
+          <h1 id="login-title">Личный <em>кабинет</em></h1>
+          <p>Здесь собраны ваши обращения, ответы студии и отзывы.</p>
+          {query.login === "retry" && ready && <p className="form-error" role="alert">Вход не завершился. Попробуйте ещё раз.</p>}
+          {ready ? <a href={telegramSignInPath(returnTo)} target="_top" className="button button-primary"><Send size={18} /> Войти через Telegram</a> :
+            <p className="login-note">Вход через Telegram пока недоступен. Записаться или отправить вопрос студии можно без входа.</p>}
+          <div className="actions-row"><a href={bookingUrl} className="text-link">Онлайн-запись</a><a href="/#contact" className="text-link">Связаться со студией</a></div>
+        </section>
+      </main>
+    </>;
+  }
   const db = getDb();
-  const [requests, ownReviews] = await Promise.all([
+  const [requests, ownReviews, admin] = await Promise.all([
     db.select().from(inquiries).where(eq(inquiries.userId, user.userId)).orderBy(desc(inquiries.createdAt)).limit(50),
     db.select().from(reviews).where(eq(reviews.userId, user.userId)).orderBy(desc(reviews.createdAt)).limit(50),
+    getStudioAdmin(),
   ]);
   return <>
-    <SiteHeader signedIn admin={isStudioAdmin(user)} />
+    <SiteHeader signedIn admin={Boolean(admin)} />
     <main className="shell subpage">
       <div className="subpage-heading">
         <div className="section-heading">
           <p className="eyebrow">SHUUGA NAILS</p><h1>Личный <em>кабинет</em></h1>
-          <p>{user.fullName ? "Здравствуйте, " + user.fullName + "!" : user.email}</p>
+          {user.name && <p>{"Здравствуйте, " + user.name + "!"}</p>}
         </div>
-        <a href={chatGPTSignOutPath("/")} target="_top" className="button button-outline">Выйти</a>
+        {user.method === "telegram" ? <form method="post" action="/auth/logout"><button type="submit" className="button button-outline">Выйти</button></form> :
+          <a href={chatGPTSignOutPath("/")} target="_top" className="button button-outline">Выйти</a>}
       </div>
       <div className="account-grid">
         <section className="dashboard-panel" aria-labelledby="my-requests">
